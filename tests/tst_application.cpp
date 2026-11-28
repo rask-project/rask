@@ -65,12 +65,15 @@ void TestApplication::recentDocumentsKeepsTheLatestFirst()
     }
     recent.add(QUrl::fromLocalFile(QStringLiteral("/tmp/5.txt")));
     recent.add(QUrl::fromLocalFile(QStringLiteral("/tmp/5.txt")));
-    recent.add(QUrl{QStringLiteral("https://example.com/remote.txt")});
+    // An app's own URL (a file on a host) is kept too.
+    recent.add(QUrl{QStringLiteral("ssh://box/srv/remote.txt")});
+    recent.add(QUrl{QStringLiteral("relative.txt")});
     const QList<QUrl> files{rask::RecentDocuments::files()};
     QCOMPARE(files.size(), rask::RecentDocuments::maximumCount);
-    QCOMPARE(files.first(), QUrl::fromLocalFile(QStringLiteral("/tmp/5.txt")));
-    QCOMPARE(files.at(1), QUrl::fromLocalFile(QStringLiteral("/tmp/11.txt")));
-    QCOMPARE(changes.count(), 13);
+    QCOMPARE(files.first(), QUrl{QStringLiteral("ssh://box/srv/remote.txt")});
+    QCOMPARE(files.at(1), QUrl::fromLocalFile(QStringLiteral("/tmp/5.txt")));
+    QCOMPARE(files.at(2), QUrl::fromLocalFile(QStringLiteral("/tmp/11.txt")));
+    QCOMPARE(changes.count(), 14);
     recent.clear();
     QVERIFY(rask::RecentDocuments::files().isEmpty());
 }

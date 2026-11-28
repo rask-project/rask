@@ -23,7 +23,8 @@ public:
     explicit RecentDocuments(QObject *parent = nullptr);
 
     [[nodiscard]] static QList<QUrl> files();
-    // Moves `file` to the top (local files only).
+    // Moves `file` to the top: a local file, or any other URL (an app's own,
+    // such as ssh://); only local files go to the system's list too.
     Q_INVOKABLE void add(const QUrl &file);
     Q_INVOKABLE void clear();
 

@@ -79,8 +79,9 @@ Guidance for AI agents working in this repository.
     (`QFileOpenEvent`s, held until something connects; also the Services
     provider for NSMessage `openFiles`, "Open in <App>" on the Finder's
     context menu, in `MacServices.mm`), `RecentDocuments`
-    (QSettings `recentDocuments`, also noted to `NSDocumentController` for
-    the Dock menu; AppKit in `MacRecentDocuments.mm`), `DefaultApplication`
+    (QSettings `recentDocuments`: local files and any other URL, such as
+    ssh://; local files also noted to `NSDocumentController` for the Dock
+    menu; AppKit in `MacRecentDocuments.mm`), `DefaultApplication`
     (the app as the default for the content types of one of its
     `CFBundleDocumentTypes`, by name; `MacDefaultApplication.mm`) and
     `CommandLineTool` (a link in `/usr/local/bin` to a tool the app bundles

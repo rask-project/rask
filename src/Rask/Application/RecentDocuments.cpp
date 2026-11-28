@@ -21,16 +21,19 @@ QList<QUrl> RecentDocuments::files()
     const QStringList paths{QSettings{}.value(filesKey).toStringList()};
     QList<QUrl> urls;
     urls.reserve(paths.size());
-    std::ranges::transform(paths, std::back_inserter(urls), &QUrl::fromLocalFile);
+    // A local file as its path (as kept before other URLs were), anything else as its URL.
+    std::ranges::transform(paths, std::back_inserter(urls), [](const QString &path) {
+        return path.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(path) : QUrl{path};
+    });
     return urls;
 }
 
 void RecentDocuments::add(const QUrl &file)
 {
-    if (!file.isLocalFile()) {
+    if (file.isEmpty() || file.isRelative()) {
         return;
     }
-    const QString path{file.toLocalFile()};
+    const QString path{file.isLocalFile() ? file.toLocalFile() : file.toString()};
     QStringList paths{QSettings{}.value(filesKey).toStringList()};
     if (!paths.isEmpty() && paths.first() == path) {
         return;
@@ -41,7 +44,10 @@ void RecentDocuments::add(const QUrl &file)
         paths.resize(maximumCount);
     }
     QSettings{}.setValue(filesKey, paths);
-    macrecent::note(path);
+    // The system's list (the Dock's menu) takes files only.
+    if (file.isLocalFile()) {
+        macrecent::note(path);
+    }
     emit filesChanged();
 }
 
