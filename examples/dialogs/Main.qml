@@ -58,6 +58,17 @@ ApplicationWindow {
         onFinished: button => resultLabel.text = qsTr("OK (%1)").arg(button)
     }
 
+    TextPrompt {
+        id: passwordPrompt
+
+        window: root
+        secure: true
+        text: qsTr("Enter the password for “example.com”")
+        informativeText: qsTr("A secure field: bullets, no copying.")
+        placeholderText: qsTr("Password")
+        onFinished: (button, value) => resultLabel.text = button === 0 ? qsTr("%1 characters").arg(value.length) : qsTr("Cancelled")
+    }
+
     // The menu bar exists once the window is complete; Sparkle adds its item then.
     Component.onCompleted: Updater.start()
 
@@ -102,6 +113,11 @@ ApplicationWindow {
             Layout.fillWidth: true
             text: qsTr("App-modal Alert")
             onClicked: modalAlert.open()
+        }
+        Button {
+            Layout.fillWidth: true
+            text: qsTr("Password Prompt")
+            onClicked: passwordPrompt.open()
         }
         Button {
             Layout.fillWidth: true

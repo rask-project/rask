@@ -4,10 +4,12 @@ rask_add_qml_module(Dialogs
         AboutDialog.h
         AboutQtDialog.h
         Alert.h
+        TextPrompt.h
     SOURCES
         AboutDialog.cpp
         AboutQtDialog.cpp
         Alert.cpp
+        TextPrompt.cpp
         NativeDialogs_p.h
         NativeDialogs.mm
     RESOURCES

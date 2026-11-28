@@ -41,8 +41,9 @@ Guidance for AI agents working in this repository.
     animated). AppKit in `MacWindowEffects.mm`.
   - `Rask.Dialogs` — `AboutDialog` (`orderFrontStandardAboutPanel`),
     `AboutQtDialog` (`NSAlert` + `qtlogo-64.png` in the module's resources),
-    `Alert` (`NSAlert`; sheet with a window, app-modal without). AppKit in
-    `NativeDialogs.mm`.
+    `Alert` (`NSAlert`; sheet with a window, app-modal without),
+    `TextPrompt` (an `NSAlert` with a text field, secure with `secure`; the
+    value only in `finished(button, value)`). AppKit in `NativeDialogs.mm`.
   - `Rask.Updater` — `Updater` (QML singleton backed by a function-local
     static, `Updater::shared()`): Sparkle's `SPUStandardUpdaterController`,
     beta channel in QSettings `Updates/betaUpdates`, "Check for Updates…"

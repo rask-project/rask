@@ -28,4 +28,20 @@ void showAlert(
     const std::function<void(qint32 button)> &done
 );
 
+struct Prompt {
+    QString text;
+    QString informativeText;
+    QString placeholderText;
+    QStringList buttons;
+};
+
+// An NSAlert with a text field (an NSSecureTextField when `secure`); `done` gets the chosen button's index and the
+// field's text. A sheet with a window, else app-modal, as showAlert().
+void showTextPrompt(
+    QWindow *window,
+    const Prompt &prompt,
+    bool secure,
+    const std::function<void(qint32 button, const QString &value)> &done
+);
+
 } // namespace rask::nativedialogs

@@ -11,4 +11,6 @@ private slots:
     void aboutDialogNotifiesOnlyOnChange();
     void alertDefaults();
     void alertNotifiesOnlyOnChange();
+    void textPromptDefaults();
+    void textPromptNotifiesOnlyOnChange();
 };

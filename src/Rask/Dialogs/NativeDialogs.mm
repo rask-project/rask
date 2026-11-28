@@ -125,4 +125,43 @@ void showAlert(
                   }];
 }
 
+void showTextPrompt(
+    QWindow *window,
+    const Prompt &prompt,
+    bool secure,
+    const std::function<void(qint32 button, const QString &value)> &done
+)
+{
+    NSAlert *const alert{[[NSAlert alloc] init]};
+    [alert setAlertStyle:NSAlertStyleInformational];
+    [alert setMessageText:prompt.text.toNSString()];
+    [alert setInformativeText:prompt.informativeText.toNSString()];
+    std::ranges::for_each(prompt.buttons, [alert](const QString &title) {
+        [alert addButtonWithTitle:title.toNSString()];
+    });
+    constexpr CGFloat fieldWidth{260};
+    constexpr CGFloat fieldHeight{24};
+    NSTextField *const field{
+        secure ? [[NSSecureTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
+               : [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
+    };
+    [field setPlaceholderString:prompt.placeholderText.toNSString()];
+    [alert setAccessoryView:field];
+    [alert layout];
+    [[alert window] setInitialFirstResponder:field];
+
+    NSWindow *const parent{nsWindow(window)};
+    if (parent == nil) {
+        const qint32 button{buttonIndex([alert runModal])};
+        done(button, QString::fromNSString([field stringValue]));
+        return;
+    }
+    // A copy for the block, as in showAlert().
+    const std::function<void(qint32 button, const QString &value)> callback{done};
+    [alert beginSheetModalForWindow:parent
+                  completionHandler:^(NSModalResponse response) {
+                    callback(buttonIndex(response), QString::fromNSString([field stringValue]));
+                  }];
+}
+
 } // namespace rask::nativedialogs

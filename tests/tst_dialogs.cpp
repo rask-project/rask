@@ -4,6 +4,7 @@
 #include <QTest>
 #include <Rask/Dialogs/AboutDialog.h>
 #include <Rask/Dialogs/Alert.h>
+#include <Rask/Dialogs/TextPrompt.h>
 
 void TestDialogs::aboutDialogNotifiesOnlyOnChange()
 {
@@ -36,6 +37,28 @@ void TestDialogs::alertNotifiesOnlyOnChange()
     alert.setButtons(buttons);
     QCOMPARE(styleSpy.count(), 1);
     QCOMPARE(buttonsSpy.count(), 1);
+}
+
+void TestDialogs::textPromptDefaults()
+{
+    const rask::TextPrompt prompt;
+    QCOMPARE(prompt.buttons(), (QStringList{QStringLiteral("OK"), QStringLiteral("Cancel")}));
+    QVERIFY(!prompt.secure());
+    QCOMPARE(prompt.window(), nullptr);
+}
+
+void TestDialogs::textPromptNotifiesOnlyOnChange()
+{
+    rask::TextPrompt prompt;
+    const QSignalSpy secureSpy{&prompt, &rask::TextPrompt::secureChanged};
+    const QSignalSpy placeholderSpy{&prompt, &rask::TextPrompt::placeholderTextChanged};
+    prompt.setSecure(true);
+    prompt.setSecure(true);
+    prompt.setPlaceholderText(QStringLiteral("Password"));
+    prompt.setPlaceholderText(QStringLiteral("Password"));
+    QCOMPARE(secureSpy.count(), 1);
+    QCOMPARE(placeholderSpy.count(), 1);
+    QVERIFY(prompt.secure());
 }
 
 QTEST_MAIN(TestDialogs)
