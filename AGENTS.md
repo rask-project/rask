@@ -80,7 +80,8 @@ Guidance for AI agents working in this repository.
     provider for NSMessage `openFiles`, "Open in <App>" on the Finder's
     context menu, in `MacServices.mm`), `RecentDocuments`
     (QSettings `recentDocuments`: local files and any other URL, such as
-    ssh://; local files also noted to `NSDocumentController` for the Dock
+    ssh://; the newest 10 files, every folder — a URL's with a trailing
+    slash; local folders only given to `NSDocumentController` for the Dock
     menu; AppKit in `MacRecentDocuments.mm`), `DefaultApplication`
     (the app as the default for the content types of one of its
     `CFBundleDocumentTypes`, by name; `MacDefaultApplication.mm`) and

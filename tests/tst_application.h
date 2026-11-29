@@ -13,6 +13,7 @@ private slots:
     void quitGuardLetsAutomaticQuitsThrough();
     void fileOpenHandlerHoldsFilesUntilConnected();
     void recentDocumentsKeepsTheLatestFirst();
+    void recentDocumentsKeepsEveryFolder();
     void defaultApplicationNeedsADocumentType();
     void commandLineToolNeedsABundledTool();
 };

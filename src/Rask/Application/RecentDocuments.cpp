@@ -2,6 +2,7 @@
 
 #include "MacRecentDocuments_p.h"
 
+#include <QFileInfo>
 #include <QSettings>
 
 namespace rask
@@ -12,9 +13,39 @@ namespace
 
 const QString filesKey{QStringLiteral("recentDocuments")};
 
+// A local folder, or a URL kept with a trailing slash (an app's own, such as a host's folder).
+bool isFolder(const QString &path)
+{
+    return path.endsWith(QLatin1Char('/')) || (path.startsWith(QLatin1Char('/')) && QFileInfo{path}.isDir());
+}
+
+// Past the newest `maximumCount` files; folders are all kept.
+void dropOldFiles(QStringList &paths)
+{
+    qsizetype files{0};
+    const auto pastTheNewest{[&files](const QString &path) {
+        return !isFolder(path) && ++files > RecentDocuments::maximumCount;
+    }};
+    paths.removeIf(pastTheNewest);
+}
+
+// The system's list (the Dock's menu) takes local folders only.
+void showFolders(const QStringList &paths)
+{
+    QStringList folders;
+    std::ranges::copy_if(paths, std::back_inserter(folders), [](const QString &path) {
+        return path.startsWith(QLatin1Char('/')) && isFolder(path);
+    });
+    macrecent::replace(folders);
+}
+
 } // namespace
 
-RecentDocuments::RecentDocuments(QObject *parent) : QObject(parent) {}
+RecentDocuments::RecentDocuments(QObject *parent) : QObject(parent)
+{
+    // Drops the files an earlier version gave it.
+    showFolders(QSettings{}.value(filesKey).toStringList());
+}
 
 QList<QUrl> RecentDocuments::files()
 {
@@ -40,13 +71,10 @@ void RecentDocuments::add(const QUrl &file)
     }
     paths.removeAll(path);
     paths.prepend(path);
-    if (paths.size() > maximumCount) {
-        paths.resize(maximumCount);
-    }
+    dropOldFiles(paths);
     QSettings{}.setValue(filesKey, paths);
-    // The system's list (the Dock's menu) takes files only.
-    if (file.isLocalFile()) {
-        macrecent::note(path);
+    if (file.isLocalFile() && isFolder(path)) {
+        showFolders(paths);
     }
     emit filesChanged();
 }
@@ -59,6 +87,7 @@ void RecentDocuments::remove(const QUrl &file)
         return;
     }
     QSettings{}.setValue(filesKey, paths);
+    showFolders(paths);
     emit filesChanged();
 }
 

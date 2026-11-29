@@ -14,7 +14,7 @@ as QML modules named `Rask.*`, built as shared libraries.
 | `Rask.Dialogs` | `AboutDialog` (the system About panel), `AboutQtDialog`, `Alert` (`NSAlert`, as a sheet when given a window) |
 | `Rask.Updater` | `Updater` (singleton): Sparkle updates, "Check for Updates…" in the app menu, beta channel |
 | `Rask.Controls` | System Settings-style controls: `SidebarLayout` (blurred sidebar + opaque content pane), `SidebarItem`, `FormGroup`, `FormRow` (icons come from the app); `SearchBar`, a find and replace bar (the app runs the search); `TabStrip`, tabs in the title bar (wrapping rows, drag to reorder or to another window); `ToolbarGroup`/`ToolbarButton`, a glass capsule of icon buttons in the title bar (system icons: SF Symbols by name); `HelpTag`, a tooltip that looks like macOS's; `FilledTextField`, a text field in macOS's filled style (a rounded fill, a clear button); `OverlayScrollBar`, a scroll bar without a track that shows while scrolling |
-| `Rask.Application` | `QuitGuard` (singleton): the app reviews before quitting; `FileOpenHandler` (singleton): files from the Finder and the Dock; `RecentDocuments` (singleton): an Open Recent list, shared with the Dock menu |
+| `Rask.Application` | `QuitGuard` (singleton): the app reviews before quitting; `FileOpenHandler` (singleton): files from the Finder and the Dock; `RecentDocuments` (singleton): an Open Recent list, its local folders shared with the Dock menu |
 
 macOS only (14.4+, Apple Silicon); features of newer systems report it
 (`GlassEffect.supported` is false before macOS 26).

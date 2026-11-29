@@ -4,6 +4,9 @@
 
 #include <QGuiApplication>
 
+#include <algorithm>
+#include <ranges>
+
 namespace rask::macrecent
 {
 
@@ -18,13 +21,17 @@ bool available()
 
 } // namespace
 
-void note(const QString &path)
+void replace(const QStringList &paths)
 {
     if (!available()) {
         return;
     }
-    [[NSDocumentController sharedDocumentController]
-        noteNewRecentDocumentURL:[NSURL fileURLWithPath:path.toNSString()]];
+    NSDocumentController *const controller{[NSDocumentController sharedDocumentController]};
+    [controller clearRecentDocuments:nil];
+    // Each one noted goes to the top: the oldest first.
+    std::ranges::for_each(paths | std::views::reverse, [controller](const QString &path) {
+        [controller noteNewRecentDocumentURL:[NSURL fileURLWithPath:path.toNSString()]];
+    });
 }
 
 void clear()

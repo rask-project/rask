@@ -1,12 +1,13 @@
 #pragma once
 
-#include <QString>
+#include <QStringList>
 
 // NSDocumentController's recent documents (MacRecentDocuments.mm).
 namespace rask::macrecent
 {
 
-void note(const QString &path);
+// The system's list as `paths`, most recent first.
+void replace(const QStringList &paths);
 void clear();
 
 } // namespace rask::macrecent

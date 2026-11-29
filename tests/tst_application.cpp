@@ -4,6 +4,7 @@
 #include <QFileOpenEvent>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <Rask/Application/CommandLineTool.h>
 #include <Rask/Application/DefaultApplication.h>
@@ -76,6 +77,22 @@ void TestApplication::recentDocumentsKeepsTheLatestFirst()
     QCOMPARE(changes.count(), 14);
     recent.clear();
     QVERIFY(rask::RecentDocuments::files().isEmpty());
+}
+
+void TestApplication::recentDocumentsKeepsEveryFolder()
+{
+    const QTemporaryDir folder;
+    rask::RecentDocuments recent;
+    recent.add(QUrl::fromLocalFile(folder.path()));
+    for (qint32 index{0}; index < 12; ++index) {
+        recent.add(QUrl{QStringLiteral("ssh://box/srv/%1/").arg(index)});
+        recent.add(QUrl::fromLocalFile(QStringLiteral("/tmp/%1.txt").arg(index)));
+    }
+    const QList<QUrl> files{rask::RecentDocuments::files()};
+    QCOMPARE(files.size(), 13 + rask::RecentDocuments::maximumCount);
+    QCOMPARE(files.last(), QUrl::fromLocalFile(folder.path()));
+    QCOMPARE(files.at(files.size() - 2), QUrl{QStringLiteral("ssh://box/srv/0/")});
+    recent.clear();
 }
 
 // The test is no bundle: it declares no document types and bundles no tools.
