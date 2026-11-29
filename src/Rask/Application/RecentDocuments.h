@@ -26,6 +26,8 @@ public:
     // Moves `file` to the top: a local file, or any other URL (an app's own,
     // such as ssh://); only local files go to the system's list too.
     Q_INVOKABLE void add(const QUrl &file);
+    // Takes `file` off the list (the system's keeps it: it has no way to remove one).
+    Q_INVOKABLE void remove(const QUrl &file);
     Q_INVOKABLE void clear();
 
     static constexpr qsizetype maximumCount{10};

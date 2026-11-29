@@ -51,6 +51,17 @@ void RecentDocuments::add(const QUrl &file)
     emit filesChanged();
 }
 
+void RecentDocuments::remove(const QUrl &file)
+{
+    const QString path{file.isLocalFile() ? file.toLocalFile() : file.toString()};
+    QStringList paths{QSettings{}.value(filesKey).toStringList()};
+    if (paths.removeAll(path) == 0) {
+        return;
+    }
+    QSettings{}.setValue(filesKey, paths);
+    emit filesChanged();
+}
+
 void RecentDocuments::clear()
 {
     QSettings settings;
