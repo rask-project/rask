@@ -5,9 +5,9 @@ import QtQuick.Window
 
 // A tooltip ("help tag") that looks like macOS's, for the QML style's
 // ToolTip does not: a small rounded tag in a transparent window of its own
-// (the system draws its shadow; it may go past the window's edge), shown
-// under the pointer after it rests on the parent, gone when the pointer
-// leaves or presses.
+// (the system draws its shadow; it may go past the window's edge, not the
+// screen's), shown under the pointer after it rests on the parent, gone when
+// the pointer leaves or presses.
 // Put it inside the control it explains:
 //
 //     ToolButton { HelpTag { text: qsTr("Split Side by Side") } }
@@ -54,8 +54,12 @@ Item {
             if (tag.text === "")
                 return;
             const point = tag.mapToGlobal(hover.point.position.x, hover.point.position.y);
-            tip.x = point.x;
-            tip.y = point.y + 20;
+            // Within the screen, as AppKit's: against its right edge, above the pointer near its bottom.
+            const screen = tag.Screen;
+            const right = screen.virtualX + screen.width - 4;
+            const bottom = screen.virtualY + screen.height - 4;
+            tip.x = Math.max(screen.virtualX + 4, Math.min(point.x, right - bubble.width));
+            tip.y = point.y + 20 + bubble.height <= bottom ? point.y + 20 : point.y - bubble.height - 4;
             tip.visible = true;
         }
     }
