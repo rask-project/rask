@@ -9,6 +9,7 @@ rask_add_qml_module(Controls
         HelpTag.qml
         OverlayScrollBar.qml
         SearchBar.qml
+        SegmentedControl.qml
         SidebarItem.qml
         SidebarLayout.qml
         TabStripButton.qml

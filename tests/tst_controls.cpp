@@ -25,20 +25,27 @@ std::unique_ptr<QObject> create(QQmlEngine &engine, const QByteArray &qml)
 void TestControls::createsEveryType_data()
 {
     QTest::addColumn<QByteArray>("qml");
-    QTest::newRow("FormGroup with rows"
-    ) << QByteArray{"import QtQuick\nimport QtQuick.Controls\nimport Rask.Controls\n"
-                    "FormGroup { FormRow { label: \"A\"; showSeparator: false; Switch {} }"
-                    " FormRow { label: \"B\"; detail: \"d\"; selectable: true; highlighted: true } }"};
+    QTest::newRow("FormGroup with rows") << QByteArray{
+        "import QtQuick\nimport QtQuick.Controls\nimport Rask.Controls\n"
+        "FormGroup { FormRow { label: \"A\"; showSeparator: false; Switch {} }"
+        " FormRow { label: \"B\"; detail: \"d\"; selectable: true; highlighted: true } }"
+    };
     QTest::newRow("SidebarItem with a theme icon")
         << QByteArray{"import Rask.Controls\n"
                       "SidebarItem { title: \"General\"; selected: true; badge: \"3\"; iconName: \"general\" }"};
-    QTest::newRow("SearchBar replacing"
-    ) << QByteArray{"import Rask.Controls\n"
-                    "SearchBar { width: 600; text: \"x\"; replacing: true; matchCount: 3; currentMatch: 1 }"};
-    QTest::newRow("TabStrip with tabs"
-    ) << QByteArray{"import Rask.Controls\n"
-                    "TabStrip { width: 900; leadingInset: 80; currentIndex: 1;"
-                    " tabs: [{ title: \"a.txt\" }, { title: \"b.cpp\", modified: true }] }"};
+    QTest::newRow("SearchBar replacing") << QByteArray{
+        "import Rask.Controls\n"
+        "SearchBar { width: 600; text: \"x\"; replacing: true; matchCount: 3; currentMatch: 1 }"
+    };
+    QTest::newRow("TabStrip with tabs") << QByteArray{
+        "import Rask.Controls\n"
+        "TabStrip { width: 900; leadingInset: 80; currentIndex: 1;"
+        " tabs: [{ title: \"a.txt\" }, { title: \"b.cpp\", modified: true }] }"
+    };
+    QTest::newRow("SegmentedControl") << QByteArray{
+        "import Rask.Controls\n"
+        "SegmentedControl { segments: [\"One\", \"Two\"]; currentIndex: 1 }"
+    };
 }
 
 void TestControls::createsEveryType()
@@ -77,13 +84,15 @@ void TestControls::tabStripWrapsAndPlacesDrops()
     QVERIFY(strip->property("rowCount").toInt() > 1);
     QVERIFY(strip->property("requiredHeight").toReal() > 40.0);
     QVariant index;
-    QVERIFY(QMetaObject::invokeMethod(
-        strip.get(),
-        "insertionIndexAtGlobal",
-        Q_RETURN_ARG(QVariant, index),
-        Q_ARG(QVariant, 0.0),
-        Q_ARG(QVariant, 0.0)
-    ));
+    QVERIFY(
+        QMetaObject::invokeMethod(
+            strip.get(),
+            "insertionIndexAtGlobal",
+            Q_RETURN_ARG(QVariant, index),
+            Q_ARG(QVariant, 0.0),
+            Q_ARG(QVariant, 0.0)
+        )
+    );
     QCOMPARE(index.toInt(), 0);
 }
 

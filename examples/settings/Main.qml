@@ -103,6 +103,17 @@ Window {
                 }
 
                 FormRow {
+                    label: qsTr("Line endings")
+
+                    SegmentedControl {
+                        id: lineEndings
+
+                        onActivated: index => lineEndings.currentIndex = index
+                        segments: [qsTr("LF"), qsTr("CRLF"), qsTr("CR")]
+                    }
+                }
+
+                FormRow {
                     label: qsTr("Show line numbers")
 
                     Switch {

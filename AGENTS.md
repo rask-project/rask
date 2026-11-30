@@ -57,6 +57,9 @@ Guidance for AI agents working in this repository.
     text field: a rounded fill, no border or focus ring, a clear button
     while it holds text), `SearchBar` (find and replace, its fields filled
     ones; it only reports what the user asks for, the app runs the search),
+    `SegmentedControl` (NSSegmentedControl's look, one choice: a capsule of
+    equal segments by title, the chosen one a raised pill; `currentIndex` the app's, bound to its
+    state and changed on `activated(index)`),
     `TabStrip`/`TabStripButton` (title-bar tabs from Konsoll: wrapping rows,
     drag to reorder, drag out to another window; tabs are any objects with
     `title`/`modified`/`toolTip`; glass from `Rask.Window`, glyphs drawn in
