@@ -60,6 +60,9 @@ Guidance for AI agents working in this repository.
     `SegmentedControl` (NSSegmentedControl's look, one choice: a capsule of
     equal segments by title, the chosen one a raised pill; `currentIndex` the app's, bound to its
     state and changed on `activated(index)`),
+    `Sheet` (a dialog as a sheet of the window: a `Popup` near the top,
+    centered, up to `maximumWidth`, over a blur of the window's content —
+    `behind` — with an opaque base under it; `roomHeight` for its lists),
     `TabStrip`/`TabStripButton` (title-bar tabs from Konsoll: wrapping rows,
     drag to reorder, drag out to another window; tabs are any objects with
     `title`/`modified`/`toolTip`; glass from `Rask.Window`, glyphs drawn in
