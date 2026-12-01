@@ -71,7 +71,9 @@ Guidance for AI agents working in this repository.
     QML), `ToolbarGroup`/`ToolbarButton` (a glass capsule of icon buttons in
     the title bar, as in Xcode's toolbar; icons by `icon.name`, which Qt
     resolves to SF Symbols on macOS; the window stays put while the pointer
-    is over it), `HelpTag` (a tooltip drawn like AppKit's, in a window of its
+    is over it), `BarButton`/`BarSeparator` (a bar's flat icon button, as Xcode's and
+    Qt Creator's: a light fill under the pointer, `available` fading it,
+    checked in the accent color; a hairline between groups of them), `HelpTag` (a tooltip drawn like AppKit's, in a window of its
     own for the system shadow, under the pointer and kept on its screen; the controls use it instead
     of the style's `ToolTip`), `OverlayScrollBar` (no track, a handle that
     shows while scrolling, in `SystemColors.label`; the pages of

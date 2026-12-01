@@ -1,8 +1,10 @@
 # QML only: System Settings-style controls, the title-bar tab strip and
-# toolbar buttons, drawn to match macOS (their glass comes from Rask.Window).
+# toolbar buttons, bars' flat buttons, drawn to match macOS (their glass comes from Rask.Window).
 rask_add_qml_module(Controls
     URI Rask.Controls
     QML_FILES
+        BarButton.qml
+        BarSeparator.qml
         FormGroup.qml
         FormRow.qml
         FilledTextField.qml

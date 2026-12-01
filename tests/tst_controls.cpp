@@ -42,6 +42,11 @@ void TestControls::createsEveryType_data()
         "TabStrip { width: 900; leadingInset: 80; currentIndex: 1;"
         " tabs: [{ title: \"a.txt\" }, { title: \"b.cpp\", modified: true }] }"
     };
+    QTest::newRow("BarButtons in a row") << QByteArray{
+        "import QtQuick\nimport Rask.Controls\n"
+        "Row { BarButton { icon.name: \"bold\"; toolTip: \"Bold\"; checkable: true; checked: true }"
+        " BarSeparator {} BarButton { icon.name: \"italic\"; available: false } }"
+    };
     QTest::newRow("SegmentedControl") << QByteArray{
         "import Rask.Controls\n"
         "SegmentedControl { segments: [\"One\", \"Two\"]; currentIndex: 1 }"
