@@ -13,6 +13,9 @@ Item {
 
     // The window's NativeWindow, kept from moving while the pointer is here.
     property NativeWindow nativeWindow: null
+    // The look drawn in QML even where native glass exists: over an opaque
+    // item, which hides the native view (it lies behind Qt's content).
+    property bool drawn: false
     default property alias buttons: row.data
 
     implicitWidth: row.implicitWidth
@@ -22,13 +25,13 @@ Item {
         id: glass
 
         anchors.fill: parent
-        visible: supported
+        visible: supported && !group.drawn
         cornerRadius: height / 2
     }
 
     GlassSurface {
         anchors.fill: parent
-        visible: !glass.supported
+        visible: !glass.supported || group.drawn
     }
 
     HoverHandler {

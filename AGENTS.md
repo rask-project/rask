@@ -52,7 +52,10 @@ Guidance for AI agents working in this repository.
     Sparkle in `UpdaterNative.mm`.
   - `Rask.Controls` — QML only: `SidebarLayout` (System Settings layout:
     transparent sidebar over the window blur, opaque content pane, section
-    title beside the window buttons), `SidebarItem`, `FormGroup`, `FormRow`
+    title beside the window buttons; with `navigation`, back and forward in
+    a `ToolbarGroup` before it, ⌘[ and ⌘], through the sections and
+    sub-pages visited — `open(subpage, title)`, `subpage`, whose title
+    replaces the section's), `SidebarItem`, `FormGroup`, `FormRow`
     (from Konsoll's Settings window), `FilledTextField` (macOS's filled
     text field: a rounded fill, no border or focus ring, a clear button
     while it holds text), `SearchBar` (find and replace, its fields filled
