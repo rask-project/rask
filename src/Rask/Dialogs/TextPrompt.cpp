@@ -39,8 +39,26 @@ void TextPrompt::setSecure(bool secure)
     if (this->secure() == secure) {
         return;
     }
-    m_secure = secure ? 1U : 0U;
+    m_flags = secure ? (m_flags | Secure) : (m_flags & ~Secure);
     emit secureChanged();
+}
+
+void TextPrompt::setMultiline(bool multiline)
+{
+    if (this->multiline() == multiline) {
+        return;
+    }
+    m_flags = multiline ? (m_flags | Multiline) : (m_flags & ~Multiline);
+    emit multilineChanged();
+}
+
+void TextPrompt::setValue(const QString &value)
+{
+    if (m_value == value) {
+        return;
+    }
+    m_value = value;
+    emit valueChanged();
 }
 
 void TextPrompt::setButtons(const QStringList &buttons)
@@ -71,9 +89,11 @@ void TextPrompt::open()
             .text = m_text,
             .informativeText = m_informativeText,
             .placeholderText = m_placeholderText,
+            .value = m_value,
             .buttons = m_buttons,
         },
-        secure(),
+        multiline() ? nativedialogs::Field::Lines
+                    : (secure() ? nativedialogs::Field::Secure : nativedialogs::Field::Line),
         [self](qint32 button, const QString &value) {
             if (self != nullptr) {
                 emit self->finished(button, value);

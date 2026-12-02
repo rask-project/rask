@@ -128,7 +128,7 @@ void showAlert(
 void showTextPrompt(
     QWindow *window,
     const Prompt &prompt,
-    bool secure,
+    Field field,
     const std::function<void(qint32 button, const QString &value)> &done
 )
 {
@@ -139,29 +139,78 @@ void showTextPrompt(
     std::ranges::for_each(prompt.buttons, [alert](const QString &title) {
         [alert addButtonWithTitle:title.toNSString()];
     });
-    constexpr CGFloat fieldWidth{260};
-    constexpr CGFloat fieldHeight{24};
-    NSTextField *const field{
-        secure ? [[NSSecureTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
-               : [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
-    };
-    [field setPlaceholderString:prompt.placeholderText.toNSString()];
-    [alert setAccessoryView:field];
-    [alert layout];
-    [[alert window] setInitialFirstResponder:field];
+
+    // Its text, read when the alert ends.
+    NSString * (^value)(){nil};
+    // What takes the keys.
+    NSView *focus{nil};
+    if (field == Field::Lines) {
+        constexpr CGFloat textWidth{460};
+        constexpr CGFloat textHeight{180};
+        NSScrollView *const scroll{[[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, textWidth, textHeight)]};
+        [scroll setHasVerticalScroller:YES];
+        [scroll setAutohidesScrollers:YES];
+        [scroll setBorderType:NSBezelBorder];
+        NSTextView *const text{[[NSTextView alloc] initWithFrame:[[scroll contentView] bounds]]};
+        [text setAutoresizingMask:NSViewWidthSizable];
+        [text setRichText:NO];
+        [text setAllowsUndo:YES];
+        [text setFont:[NSFont userFixedPitchFontOfSize:0]];
+        [text setTextContainerInset:NSMakeSize(2, 4)];
+        // Text as typed: no smart quotes, dashes or replacements.
+        [text setAutomaticQuoteSubstitutionEnabled:NO];
+        [text setAutomaticDashSubstitutionEnabled:NO];
+        [text setAutomaticTextReplacementEnabled:NO];
+        [text setContinuousSpellCheckingEnabled:YES];
+        [text setString:prompt.value.toNSString()];
+        [scroll setDocumentView:text];
+        [alert setAccessoryView:scroll];
+        // Return is the text's: the first button takes ⌘Return.
+        if ([[alert buttons] count] > 0) {
+            [[[alert buttons] firstObject] setKeyEquivalentModifierMask:NSEventModifierFlagCommand];
+        }
+        [alert layout];
+        [[alert window] setInitialFirstResponder:text];
+        focus = text;
+        value = ^{
+          return [[text string] copy];
+        };
+    } else {
+        constexpr CGFloat fieldWidth{260};
+        constexpr CGFloat fieldHeight{24};
+        NSTextField *const line{
+            field == Field::Secure ? [[NSSecureTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
+                                   : [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, fieldWidth, fieldHeight)]
+        };
+        [line setPlaceholderString:prompt.placeholderText.toNSString()];
+        [line setStringValue:prompt.value.toNSString()];
+        [alert setAccessoryView:line];
+        [alert layout];
+        [[alert window] setInitialFirstResponder:line];
+        focus = line;
+        value = ^{
+          return [line stringValue];
+        };
+    }
 
     NSWindow *const parent{nsWindow(window)};
     if (parent == nil) {
         const qint32 button{buttonIndex([alert runModal])};
-        done(button, QString::fromNSString([field stringValue]));
+        done(button, QString::fromNSString(value()));
         return;
     }
     // A copy for the block, as in showAlert().
     const std::function<void(qint32 button, const QString &value)> callback{done};
     [alert beginSheetModalForWindow:parent
                   completionHandler:^(NSModalResponse response) {
-                    callback(buttonIndex(response), QString::fromNSString([field stringValue]));
+                    callback(buttonIndex(response), QString::fromNSString(value()));
                   }];
+    // Opened as another sheet or a menu ends, it may not become key: no caret, Return not its own.
+    NSWindow *const sheet{[alert window]};
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [sheet makeKeyWindow];
+      [sheet makeFirstResponder:focus];
+    });
 }
 
 } // namespace rask::nativedialogs

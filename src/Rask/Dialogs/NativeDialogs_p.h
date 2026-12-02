@@ -32,15 +32,26 @@ struct Prompt {
     QString text;
     QString informativeText;
     QString placeholderText;
+    // What the field starts with.
+    QString value;
     QStringList buttons;
 };
 
-// An NSAlert with a text field (an NSSecureTextField when `secure`); `done` gets the chosen button's index and the
-// field's text. A sheet with a window, else app-modal, as showAlert().
+// A line, a secure line, or several lines.
+enum class Field : quint8 {
+    Line,
+    Secure,
+    Lines
+};
+
+// An NSAlert with a text field: a line, a secure one (NSSecureTextField) or
+// several (an NSTextView: Return breaks the line, ⌘Return is the first
+// button); `done` gets the chosen button's index and the field's text. A
+// sheet with a window, else app-modal, as showAlert().
 void showTextPrompt(
     QWindow *window,
     const Prompt &prompt,
-    bool secure,
+    Field field,
     const std::function<void(qint32 button, const QString &value)> &done
 );
 
