@@ -77,7 +77,9 @@ Guidance for AI agents working in this repository.
     `SegmentedControl` (NSSegmentedControl's look on macOS 26, one choice: a
     glass capsule with a hairline edge, of equal segments by title, with
     `icons` if given (icons alone when narrower than its titles —
-    `iconsWidth` —, each title in a help tag), the chosen one a lighter
+    `iconsWidth` —, each title in a help tag), `badges` if given (a count
+    after a title in a small capsule; a dot by the icon when icons show
+    alone), the chosen one a lighter
     capsule inset in it, none at -1; its height and room follow its font
     (13 px, the system's regular size); `currentIndex` the app's, bound to its
     state and changed on `activated(index)`),

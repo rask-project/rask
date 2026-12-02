@@ -9,13 +9,16 @@ import QtQuick.Templates as T
 // the chosen one a lighter capsule inset in it that slides to the segment
 // clicked (none while `currentIndex` is -1). `segments` are their titles;
 // `icons`, if given, their symbols (by name: SF Symbols on macOS), and given
-// less than its width it shows the icons alone, each title in a help tag.
+// less than its width it shows the icons alone, each title in a help tag;
+// `badges`, if given, a short text after each title (a count; empty: none),
+// a dot by the icon when the icons show alone.
 // Its height and room follow its font: 13 px is the system's regular size.
 T.Control {
     id: control
 
     property list<string> segments
     property list<string> icons
+    property list<string> badges
     // The app's to keep: bound to its state, changed on activated().
     property int currentIndex: 0
     readonly property bool dark: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
@@ -24,7 +27,8 @@ T.Control {
     // The room on each side of a segment's title.
     readonly property real segmentPadding: Math.round(font.pixelSize * 1.1)
     // The widest title's (and its icon's), for each.
-    readonly property real titledWidth: Math.ceil(Math.max(0, ...segments.map(title => metrics.advanceWidth(title)))) + (hasIcons ? iconSize + 6 : 0) + 2 * segmentPadding
+    readonly property real titledWidth: Math.ceil(Math.max(0, ...segments.map((title, index) => metrics.advanceWidth(title) + badgeWidth(index)))) + (hasIcons ? iconSize + 6 : 0) + 2 * segmentPadding
+    readonly property real badgeSize: Math.round(font.pixelSize * 0.8)
     readonly property real iconWidth: iconSize + Math.round(font.pixelSize * 1.4)
     // Its width with the icons alone: given less than its titles need, it shows them so.
     readonly property real iconsWidth: iconWidth * segments.length + leftPadding + rightPadding
@@ -33,6 +37,12 @@ T.Control {
 
     // A segment clicked.
     signal activated(int index)
+
+    // The room a segment's badge takes after its title (its spacing too).
+    function badgeWidth(index: int): real {
+        const badge = badges[index] ?? "";
+        return badge === "" ? 0 : Math.max(badgeMetrics.height, badgeMetrics.advanceWidth(badge) + 8) + 5;
+    }
 
     implicitWidth: titledWidth * segments.length + leftPadding + rightPadding
     implicitHeight: Math.round(font.pixelSize * 2.3)
@@ -44,6 +54,12 @@ T.Control {
         id: metrics
 
         font: control.font
+    }
+    FontMetrics {
+        id: badgeMetrics
+
+        font.pixelSize: control.badgeSize
+        font.weight: Font.DemiBold
     }
 
     background: Rectangle {
@@ -92,6 +108,7 @@ T.Control {
 
                     required property int index
                     required property string modelData
+                    readonly property string badge: control.badges[index] ?? ""
 
                     width: control.segmentWidth
                     height: parent.height
@@ -117,6 +134,19 @@ T.Control {
                                 sourceSize.width: control.iconSize
                                 sourceSize.height: control.iconSize
                                 color: control.dark ? "white" : Qt.rgba(0, 0, 0, 0.85)
+
+                                // Icons alone: a dot for the badge.
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.rightMargin: -2
+                                    anchors.topMargin: -1
+                                    width: 6
+                                    height: 6
+                                    radius: 3
+                                    visible: control.compact && segment.badge !== ""
+                                    color: control.palette.accent
+                                }
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -124,6 +154,23 @@ T.Control {
                                 text: segment.text
                                 font: segment.font
                                 color: control.dark ? "white" : Qt.rgba(0, 0, 0, 0.85)
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !control.compact && segment.badge !== ""
+                                width: Math.max(height, count.implicitWidth + 8)
+                                height: badgeMetrics.height + 2
+                                radius: height / 2
+                                color: control.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.1)
+
+                                Text {
+                                    id: count
+
+                                    anchors.centerIn: parent
+                                    text: segment.badge
+                                    font: badgeMetrics.font
+                                    color: control.dark ? Qt.rgba(1, 1, 1, 0.75) : Qt.rgba(0, 0, 0, 0.6)
+                                }
                             }
                         }
                     }
