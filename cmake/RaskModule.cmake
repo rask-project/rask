@@ -14,7 +14,7 @@
 # rules. Apps link the library; the QML plugin then stays optional and is
 # never loaded (the qmldir is in the library's resources, under qrc:/qt/qml).
 #
-# Linux and Android: a static library, built into the app, which imports its
+# Android: a static library, built into the app, which imports its
 # static QML plugin with qt_import_qml_plugins(). Nothing to deploy or embed.
 function(rask_add_qml_module name)
     cmake_parse_arguments(PARSE_ARGV 1 arg ""

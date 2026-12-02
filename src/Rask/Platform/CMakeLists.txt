@@ -5,10 +5,8 @@ if(APPLE)
     list(APPEND platform_headers SystemColors.h)
     list(APPEND platform_sources SystemColors.cpp SystemColors_p.h MacSystemColors.mm)
     list(APPEND platform_libraries "-framework AppKit" "-framework IOKit" "-framework CoreFoundation")
-elseif(ANDROID)
-    list(APPEND platform_libraries Qt6::CorePrivate)
 else()
-    list(APPEND platform_libraries Qt6::DBus)
+    list(APPEND platform_libraries Qt6::CorePrivate)
 endif()
 
 rask_add_qml_module(Platform

@@ -84,7 +84,12 @@ void TestControls::sidebarLayoutGoesBackAndForward()
     QVERIFY(layout != nullptr);
     QVERIFY(!layout->property("canGoBack").toBool());
     layout->setProperty("currentIndex", 1);
-    QVERIFY(QMetaObject::invokeMethod(layout.get(), "open", Q_ARG(QString, QStringLiteral("sub")), Q_ARG(QString, QStringLiteral("Sub"))));
+    QVERIFY(QMetaObject::invokeMethod(
+        layout.get(),
+        "open",
+        Q_ARG(QString, QStringLiteral("sub")),
+        Q_ARG(QString, QStringLiteral("Sub"))
+    ));
     QCOMPARE(layout->property("currentTitle").toString(), QStringLiteral("Sub"));
     QCOMPARE(layout->property("subpage").toString(), QStringLiteral("sub"));
     QVERIFY(QMetaObject::invokeMethod(layout.get(), "back"));

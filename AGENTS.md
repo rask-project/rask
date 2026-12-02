@@ -7,18 +7,18 @@ Guidance for AI agents working in this repository.
 - Rask — shared Qt Quick modules (`Rask.*`) for the rask-project apps:
   Konsoll (`../konsoll`), Metronom (`../metronom`) and Tekst (`../tekst`).
 - Toolchain: C++23, Qt ≥ 6.10 (developed on 6.12), CMake ≥ 3.21 + Ninja.
-- Platforms: **macOS** (14.4+, Apple Silicon), **Linux** (X11 and Wayland)
-  and **Android**. `Rask.Platform` and `Rask.Window` build everywhere, since
-  an app that targets several systems (Metronom) imports them from QML it
-  shares across them; `Rask.Dialogs`, `Rask.Updater`, `Rask.Controls` and
+- Platforms: **macOS** (14.4+, Apple Silicon) and **Android**; the
+  top-level `CMakeLists.txt` refuses to configure elsewhere. `Rask.Platform`
+  and `Rask.Window` build on both, since an app that targets both (Metronom)
+  imports them from QML it shares across them; `Rask.Dialogs`, `Rask.Updater`, `Rask.Controls` and
   `Rask.Application` are macOS only (`if(APPLE)` in `CMakeLists.txt`).
 - A cross-platform type does the native thing on each system
   (`ScreenLockInhibitor`). A type whose behaviour only one system has is a
   no-op elsewhere and says so through a property (`NativeWindow.supported`,
   `GlassEffect.supported`), so shared QML binds it unconditionally. A type
   no shared QML needs stays out of the other builds (`SystemColors`).
-- Every change keeps the three platforms building: CI builds and tests
-  macOS and Linux and builds Android.
+- Every change keeps both platforms building: CI builds and tests macOS and
+  builds Android.
 - Only what at least one app uses goes here, and nothing app-specific (no
   "terminal", "session", "document", "metronome"). A feature moves here when
   a second app needs it, or when it unifies what apps already duplicate.
@@ -40,8 +40,7 @@ Guidance for AI agents working in this repository.
     `NSApp.effectiveAppearance`, refreshed on `colorSchemeChanged` and
     `NSSystemColorsDidChangeNotification`), `ScreenLockInhibitor` (C++; keeps
     the display awake while it exists: IOPM assertion on macOS,
-    `FLAG_KEEP_SCREEN_ON` on Android, D-Bus `org.freedesktop.ScreenSaver` +
-    `org.freedesktop.portal.Inhibit` on Linux), `StatusBar` (the Android
+    `FLAG_KEEP_SCREEN_ON` on Android), `StatusBar` (the Android
     status bar's light/dark icons; no-op elsewhere).
   - `Rask.Window` — `NativeWindow` (translucency, blur, unified toolbar,
     `leadingInset`, movable, title-bar double click, `representedFile`,
@@ -142,7 +141,7 @@ cmake --build build/android
 
 - **Every module is made by `rask_add_qml_module()`**: target `rask_<name>`,
   alias `Rask::<Name>`, QML URI `Rask.<Name>`. On macOS it is a shared
-  library (`libRask<Name>.<major>.dylib`); on Linux and Android a static one,
+  library (`libRask<Name>.<major>.dylib`); on Android a static one,
   built into the app, which imports its QML plugin with
   `qt_import_qml_plugins()` (nothing to deploy). Never call
   `qt_add_library`/`qt_add_qml_module` directly for a module.
@@ -156,9 +155,8 @@ cmake --build build/android
   functions, implemented in a `.mm` (listed in `SOURCES` on Apple only,
   compiled with ARC). The QML type calls them; Objective-C stays out of
   public headers. Android (JNI, `Qt6::CorePrivate`, calls that touch the
-  activity on `QAndroidApplication::runOnAndroidMainThread`) and Linux
-  (Qt D-Bus, never X11/Wayland libraries) code sits in the `.cpp` under
-  `Q_OS_ANDROID` / `defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)`.
+  activity on `QAndroidApplication::runOnAndroidMainThread`) code sits in
+  the `.cpp` under `Q_OS_ANDROID`.
 - **Versioning:** `VERSION`/`SOVERSION` come from `project(Rask VERSION …)`.
   A change that breaks a public C++ signature, a class layout of an exported
   class, or a QML property/type bumps the major version.

@@ -4,8 +4,8 @@ project(Rask VERSION 0.3.0 LANGUAGES CXX)
 
 if(APPLE)
     enable_language(OBJCXX)
-elseif(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "Rask builds on macOS, Linux and Android")
+elseif(NOT ANDROID)
+    message(FATAL_ERROR "Rask builds on macOS and Android")
 endif()
 
 set(CMAKE_CXX_STANDARD 23)
@@ -16,8 +16,6 @@ if(ANDROID)
     # JNI helpers (QtAndroidPrivate::activity()) for Rask.Platform.
     set(QT_NO_PRIVATE_MODULE_WARNING ON)
     find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
-elseif(NOT APPLE)
-    find_package(Qt6 REQUIRED COMPONENTS DBus)
 endif()
 
 qt_standard_project_setup(REQUIRES 6.10)
@@ -54,7 +52,7 @@ if(RASK_BUILD_EXAMPLES AND APPLE)
     add_subdirectory(examples/documents)
 endif()
 
-if(RASK_BUILD_TESTS)
+if(RASK_BUILD_TESTS AND APPLE)
     enable_testing()
     add_subdirectory(tests)
 endif()

@@ -58,40 +58,6 @@ jobs:
       - name: Test
         run: ctest --test-dir build/ci --output-on-failure
 
-  linux:
-    name: Linux (x86_64)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
-        with:
-          version: ${{ env.QT_VERSION }}
-          host: linux
-          target: desktop
-          arch: linux_gcc_64
-          aqtversion: ${{ env.AQT_VERSION }}
-          cache: true
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ninja-build libgl-dev libegl-dev libxkbcommon-dev libfontconfig1-dev libdbus-1-dev
-
-      - name: Configure
-        run: |
-          cmake -S . -B build/ci -G Ninja \
-            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
-            -DCMAKE_BUILD_TYPE=Debug
-
-      - name: Build
-        run: cmake --build build/ci
-
-      - name: Test
-        run: ctest --test-dir build/ci --output-on-failure
-
   android:
     name: Android (arm64-v8a)
     runs-on: ubuntu-24.04
