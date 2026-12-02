@@ -72,10 +72,12 @@ Guidance for AI agents working in this repository.
     text field: a rounded fill, no border or focus ring, a clear button
     while it holds text), `SearchBar` (find and replace, its fields filled
     ones; it only reports what the user asks for, the app runs the search),
-    `SegmentedControl` (NSSegmentedControl's look, one choice: a capsule of
-    equal segments by title, with `icons` if given (icons alone when narrower
-    than its titles, each title in a help tag), the chosen one a raised pill,
-    none at -1; `currentIndex` the app's, bound to its
+    `SegmentedControl` (NSSegmentedControl's look on macOS 26, one choice: a
+    glass capsule with a hairline edge, of equal segments by title, with
+    `icons` if given (icons alone when narrower than its titles —
+    `iconsWidth` —, each title in a help tag), the chosen one a lighter
+    capsule inset in it, none at -1; its height and room follow its font
+    (13 px, the system's regular size); `currentIndex` the app's, bound to its
     state and changed on `activated(index)`),
     `Sheet` (a dialog as a sheet of the window: a `Popup` near the top,
     centered, up to `maximumWidth`, over a blur of the window's content —
