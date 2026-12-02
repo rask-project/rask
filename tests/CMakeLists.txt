@@ -10,9 +10,15 @@ function(rask_add_test name)
 endfunction()
 
 rask_add_test(tst_appearance Rask::Platform)
-rask_add_test(tst_systemcolors Rask::Platform)
+rask_add_test(tst_statusbar Rask::Platform)
+rask_add_test(tst_screenlockinhibitor Rask::Platform)
 rask_add_test(tst_nativewindow Rask::Window)
 
+if(NOT APPLE)
+    return()
+endif()
+
+rask_add_test(tst_systemcolors Rask::Platform)
 rask_add_test(tst_dialogs Rask::Dialogs)
 rask_add_test(tst_updater Rask::Updater)
 rask_add_test(tst_glasseffect Rask::Window)

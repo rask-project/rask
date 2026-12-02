@@ -294,6 +294,11 @@ void setDocumentEdited(WId winId, bool edited)
     [windowFromId(winId) setDocumentEdited:edited];
 }
 
+bool supported() noexcept
+{
+    return true;
+}
+
 bool glassSupported() noexcept
 {
     if (@available(macOS 26.0, *)) {

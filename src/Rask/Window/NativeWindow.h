@@ -18,10 +18,13 @@ namespace rask
 // Qt.NoTitleBarBackgroundHint` and `color: "transparent"`, and starts its own
 // title-bar content after `leadingInset` (the window buttons). The native
 // window follows the application's appearance (Rask.Platform's Appearance).
+// Only macOS has it: elsewhere `supported` is false, nothing native changes
+// and the QML window keeps its usual flags and an opaque color.
 class RASK_WINDOW_EXPORT NativeWindow : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(bool supported READ supported CONSTANT)
     Q_PROPERTY(QWindow *window READ window WRITE setWindow NOTIFY windowChanged)
     // The tint under the content and its opacity (also the blur's).
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged)
@@ -42,6 +45,7 @@ class RASK_WINDOW_EXPORT NativeWindow : public QObject
 public:
     explicit NativeWindow(QObject *parent = nullptr);
 
+    [[nodiscard]] static bool supported() noexcept;
     [[nodiscard]] QWindow *window() const { return m_window; }
     void setWindow(QWindow *window);
     [[nodiscard]] QColor color() const { return QColor::fromRgba(m_color); }

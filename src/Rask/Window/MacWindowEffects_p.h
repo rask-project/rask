@@ -5,9 +5,12 @@
 #include <QString>
 #include <QWindow>
 
-// The native side of NativeWindow and GlassEffect (AppKit, MacWindowEffects.mm).
+// The native side of NativeWindow and GlassEffect (AppKit, MacWindowEffects.mm;
+// NoWindowEffects.cpp elsewhere, where nothing is native).
 namespace rask::macwindow
 {
+
+[[nodiscard]] bool supported() noexcept;
 
 // Hidden title, transparent tinted background, optional blur under the whole
 // frame and optional empty unified toolbar with the Qt content above it.

@@ -9,15 +9,18 @@ as QML modules named `Rask.*`, built as shared libraries.
 
 | Module | Types |
 |---|---|
-| `Rask.Platform` | `Appearance` (singleton): the user's light/dark choice, saved and applied app-wide; `SystemColors` (singleton): AppKit's semantic colors (label, text, selection, insertion point, accent, find highlight), following light/dark and the accent |
+| `Rask.Platform` | `Appearance` (singleton): the user's light/dark choice, saved and applied app-wide; `ScreenLockInhibitor` (C++): keeps the display awake while it exists; `StatusBar`: the Android status bar's icons over a light or dark app; `SystemColors` (singleton, macOS): AppKit's semantic colors (label, text, selection, insertion point, accent, find highlight), following light/dark and the accent |
 | `Rask.Window` | `NativeWindow`: translucent, blurred window with the content under the title bar, window-button inset, title-bar double click, represented file and the unsaved-changes dot. `GlassEffect`: native Liquid Glass (macOS 26+) behind a QML item; `GlassSurface`: the same look drawn in QML, the fallback |
 | `Rask.Dialogs` | `AboutDialog` (the system About panel), `AboutQtDialog`, `Alert` (`NSAlert`, as a sheet when given a window) |
 | `Rask.Updater` | `Updater` (singleton): Sparkle updates, "Check for Updates…" in the app menu, beta channel |
 | `Rask.Controls` | System Settings-style controls: `SidebarLayout` (blurred sidebar + opaque content pane), `SidebarItem`, `FormGroup`, `FormRow` (icons come from the app); `SearchBar`, a find and replace bar (the app runs the search); `TabStrip`, tabs in the title bar (wrapping rows, drag to reorder or to another window); `ToolbarGroup`/`ToolbarButton`, a glass capsule of icon buttons in the title bar (system icons: SF Symbols by name); `BarButton`/`BarSeparator`, a bar's flat icon buttons and the hairline between their groups; `HelpTag`, a tooltip that looks like macOS's; `FilledTextField`, a text field in macOS's filled style (a rounded fill, a clear button); `OverlayScrollBar`, a scroll bar without a track that shows while scrolling |
 | `Rask.Application` | `QuitGuard` (singleton): the app reviews before quitting; `FileOpenHandler` (singleton): files from the Finder and the Dock; `RecentDocuments` (singleton): an Open Recent list, its local folders shared with the Dock menu |
 
-macOS only (14.4+, Apple Silicon); features of newer systems report it
-(`GlassEffect.supported` is false before macOS 26).
+`Rask.Platform` and `Rask.Window` build on macOS (14.4+, Apple Silicon),
+Linux and Android, so an app shares its QML across them: there
+`NativeWindow.supported` and `GlassEffect.supported` are false and nothing
+native changes. The other modules are macOS only. Features of newer systems
+report it (`GlassEffect.supported` is false before macOS 26).
 
 ## Using it in an app
 
@@ -51,6 +54,16 @@ ApplicationWindow {
 Linking the library is enough for QML to find the module: its `qmldir` is in
 the library's resources (`qrc:/qt/qml`), so the QML plugin is never loaded.
 An installed copy works with `find_package(Rask)` as well.
+
+On Linux and Android the modules are static libraries built into the app
+(`rask_embed_libraries()` does nothing there). The app imports their QML
+plugins and tells qmlimportscanner where they are built:
+
+```cmake
+qt_add_qml_module(myapp URI App QML_FILES Main.qml
+    IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/external/rask/qml")
+qt_import_qml_plugins(myapp)
+```
 
 ### Window: translucency, blur and Liquid Glass
 

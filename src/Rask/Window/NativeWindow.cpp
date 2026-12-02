@@ -9,6 +9,11 @@ namespace rask
 
 NativeWindow::NativeWindow(QObject *parent) : QObject(parent) {}
 
+bool NativeWindow::supported() noexcept
+{
+    return macwindow::supported();
+}
+
 void NativeWindow::setWindow(QWindow *window)
 {
     if (m_window == window) {

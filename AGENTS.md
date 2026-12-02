@@ -7,10 +7,18 @@ Guidance for AI agents working in this repository.
 - Rask — shared Qt Quick modules (`Rask.*`) for the rask-project apps:
   Konsoll (`../konsoll`), Metronom (`../metronom`) and Tekst (`../tekst`).
 - Toolchain: C++23, Qt ≥ 6.10 (developed on 6.12), CMake ≥ 3.21 + Ninja.
-- Platform: **macOS only** (14.4+, Apple Silicon). There are no stubs or
-  fallbacks for other systems; the top-level `CMakeLists.txt` refuses to
-  configure elsewhere. An app that also targets other platforms (Metronom)
-  links `rask` on macOS only and keeps its own code for the others.
+- Platforms: **macOS** (14.4+, Apple Silicon), **Linux** (X11 and Wayland)
+  and **Android**. `Rask.Platform` and `Rask.Window` build everywhere, since
+  an app that targets several systems (Metronom) imports them from QML it
+  shares across them; `Rask.Dialogs`, `Rask.Updater`, `Rask.Controls` and
+  `Rask.Application` are macOS only (`if(APPLE)` in `CMakeLists.txt`).
+- A cross-platform type does the native thing on each system
+  (`ScreenLockInhibitor`). A type whose behaviour only one system has is a
+  no-op elsewhere and says so through a property (`NativeWindow.supported`,
+  `GlassEffect.supported`), so shared QML binds it unconditionally. A type
+  no shared QML needs stays out of the other builds (`SystemColors`).
+- Every change keeps the three platforms building: CI builds and tests
+  macOS and Linux and builds Android.
 - Only what at least one app uses goes here, and nothing app-specific (no
   "terminal", "session", "document", "metronome"). A feature moves here when
   a second app needs it, or when it unifies what apps already duplicate.
@@ -28,12 +36,17 @@ Guidance for AI agents working in this repository.
 - `src/Rask/<Module>/` — one directory per module (the path matches the URI):
   - `Rask.Platform` — `Appearance` (QML singleton; QSettings
     `appearance/colorScheme`, applied with `QStyleHints::setColorScheme`),
-    `SystemColors` (QML singleton; semantic `NSColor`s resolved for
+    `SystemColors` (macOS only; QML singleton; semantic `NSColor`s resolved for
     `NSApp.effectiveAppearance`, refreshed on `colorSchemeChanged` and
-    `NSSystemColorsDidChangeNotification`).
+    `NSSystemColorsDidChangeNotification`), `ScreenLockInhibitor` (C++; keeps
+    the display awake while it exists: IOPM assertion on macOS,
+    `FLAG_KEEP_SCREEN_ON` on Android, D-Bus `org.freedesktop.ScreenSaver` +
+    `org.freedesktop.portal.Inhibit` on Linux), `StatusBar` (the Android
+    status bar's light/dark icons; no-op elsewhere).
   - `Rask.Window` — `NativeWindow` (translucency, blur, unified toolbar,
     `leadingInset`, movable, title-bar double click, `representedFile`,
-    `documentEdited`), `GlassEffect` (a
+    `documentEdited`; `supported` false and nothing native off macOS,
+    `NoWindowEffects.cpp`), `GlassEffect` (a
     `QQuickItem` driving an `NSGlassEffectView`, macOS 26+, inside one
     `NSGlassEffectContainerView` per window between the blur and the Qt
     content view; synced on `afterAnimating`, so nothing per frame when
@@ -116,12 +129,23 @@ ctest --test-dir build/Qt_6_12_0_for_macOS_Debug --output-on-failure
 open "build/Qt_6_12_0_for_macOS_Debug/examples/window/Rask Window.app"
 ```
 
-## Modules and the shared-library contract
+Android (only `Rask.Platform` and `Rask.Window`; no tests or examples):
 
-- **Every module is a shared library** made by `rask_add_qml_module()`:
-  target `rask_<name>`, alias `Rask::<Name>`, file `libRask<Name>.<major>.dylib`,
-  QML URI `Rask.<Name>`. Never call `qt_add_library`/`qt_add_qml_module`
-  directly for a module.
+```sh
+/opt/Qt/6.12.0/android_arm64_v8a/bin/qt-cmake -B build/android -G Ninja \
+  -DQT_HOST_PATH=/opt/Qt/6.12.0/macos -DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT \
+  -DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT -DRASK_BUILD_TESTS=OFF
+cmake --build build/android
+```
+
+## Modules and the library contract
+
+- **Every module is made by `rask_add_qml_module()`**: target `rask_<name>`,
+  alias `Rask::<Name>`, QML URI `Rask.<Name>`. On macOS it is a shared
+  library (`libRask<Name>.<major>.dylib`); on Linux and Android a static one,
+  built into the app, which imports its QML plugin with
+  `qt_import_qml_plugins()` (nothing to deploy). Never call
+  `qt_add_library`/`qt_add_qml_module` directly for a module.
 - **Symbols are hidden by default.** A class or function apps use carries the
   module's export macro (`RASK_WINDOW_EXPORT` from
   `<Rask/Window/raskwindow_export.h>`). Anything else stays unexported.
@@ -129,15 +153,19 @@ open "build/Qt_6_12_0_for_macOS_Debug/examples/window/Rask Window.app"
   `<Rask/<Module>/Header.h>` and installed. Private headers end in `_p.h`
   and are never installed or included by apps.
 - **Native code** sits behind a private C++ header (`*_p.h`) with plain
-  functions, implemented in a `.mm` (listed in `SOURCES`, compiled with ARC).
-  The QML type calls them; Objective-C stays out of public headers.
+  functions, implemented in a `.mm` (listed in `SOURCES` on Apple only,
+  compiled with ARC). The QML type calls them; Objective-C stays out of
+  public headers. Android (JNI, `Qt6::CorePrivate`, calls that touch the
+  activity on `QAndroidApplication::runOnAndroidMainThread`) and Linux
+  (Qt D-Bus, never X11/Wayland libraries) code sits in the `.cpp` under
+  `Q_OS_ANDROID` / `defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)`.
 - **Versioning:** `VERSION`/`SOVERSION` come from `project(Rask VERSION …)`.
   A change that breaks a public C++ signature, a class layout of an exported
   class, or a QML property/type bumps the major version.
 - **Apps link the backing library**; the QML plugin stays optional and is
   not loaded (the `qmldir` is in the library's resources). Keep the generated
   plugin: no custom plugin class, no `NO_PLUGIN_OPTIONAL`.
-- **Bundling:** apps call `rask_embed_libraries()` before their own bundle
+- **Bundling (macOS):** apps call `rask_embed_libraries()` before their own bundle
   signing; it copies and signs the dylibs into `Contents/Frameworks` and
   sets the rpath. A module that needs a third-party framework sets the
   target property `RASK_EMBED_FRAMEWORKS` (see `Rask.Updater`), and the

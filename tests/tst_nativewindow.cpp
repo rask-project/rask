@@ -9,6 +9,11 @@ void TestNativeWindow::defaults()
 {
     const rask::NativeWindow nativeWindow;
     QCOMPARE(nativeWindow.window(), nullptr);
+#ifdef Q_OS_MACOS
+    QVERIFY(rask::NativeWindow::supported());
+#else
+    QVERIFY(!rask::NativeWindow::supported());
+#endif
     QVERIFY(nativeWindow.blur());
     QVERIFY(nativeWindow.unifiedToolbar());
     QVERIFY(nativeWindow.movable());

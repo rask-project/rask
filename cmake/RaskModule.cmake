@@ -6,12 +6,16 @@
 #     [LIBRARIES ...]        # linked privately (e.g. "-framework AppKit")
 #     [PUBLIC_LIBRARIES ...])
 #
-# Defines the shared library rask_<name> (file libRask<Name>.<major>.dylib,
-# alias Rask::<Name>) backing the QML module <uri>, with hidden symbols, an
-# export macro RASK_<NAME>_EXPORT in <Rask/<Name>/rask<name>_export.h>, and
-# its install rules. Apps link the library; the QML plugin then stays
-# optional and is never loaded (the qmldir is in the library's resources,
-# under qrc:/qt/qml).
+# Defines the library rask_<name> (alias Rask::<Name>) backing the QML module
+# <uri>, with hidden symbols and an export macro RASK_<NAME>_EXPORT in
+# <Rask/<Name>/rask<name>_export.h>.
+#
+# macOS: a shared library (libRask<Name>.<major>.dylib) with its install
+# rules. Apps link the library; the QML plugin then stays optional and is
+# never loaded (the qmldir is in the library's resources, under qrc:/qt/qml).
+#
+# Linux and Android: a static library, built into the app, which imports its
+# static QML plugin with qt_import_qml_plugins(). Nothing to deploy or embed.
 function(rask_add_qml_module name)
     cmake_parse_arguments(PARSE_ARGV 1 arg ""
         "URI"
@@ -36,7 +40,12 @@ function(rask_add_qml_module name)
         list(APPEND optional_args RESOURCES ${arg_RESOURCES})
     endif()
 
-    qt_add_library(${target} SHARED)
+    if(APPLE)
+        set(library_type SHARED)
+    else()
+        set(library_type STATIC)
+    endif()
+    qt_add_library(${target} ${library_type})
     add_library(Rask::${name} ALIAS ${target})
     qt_add_qml_module(${target}
         URI ${arg_URI}
@@ -50,6 +59,9 @@ function(rask_add_qml_module name)
         BASE_NAME RASK_${upper}
         EXPORT_FILE_NAME "${export_header}"
     )
+    if(NOT APPLE)
+        target_compile_definitions(${target} PUBLIC RASK_${upper}_STATIC_DEFINE)
+    endif()
 
     set_target_properties(${target} PROPERTIES
         OUTPUT_NAME Rask${name}
@@ -87,6 +99,9 @@ function(rask_add_qml_module name)
         PRIVATE ${arg_LIBRARIES}
     )
 
+    if(NOT APPLE)
+        return()
+    endif()
     install(TARGETS ${target}
         EXPORT RaskTargets
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
