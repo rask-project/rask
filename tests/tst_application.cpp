@@ -7,6 +7,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <Rask/Application/CommandLineTool.h>
+#include <Rask/Application/ContextMenus.h>
 #include <Rask/Application/DefaultApplication.h>
 #include <Rask/Application/FileOpenHandler.h>
 #include <Rask/Application/QuitGuard.h>
@@ -106,6 +107,23 @@ void TestApplication::commandLineToolNeedsABundledTool()
 {
     QVERIFY(!rask::CommandLineTool::isInstalled(QStringLiteral("rask-test-tool")));
     QVERIFY(!rask::CommandLineTool::install(QStringLiteral("rask-test-tool")));
+}
+
+void TestApplication::contextMenusKeepTheSystemItemsUntilTurnedOff()
+{
+    rask::ContextMenus menus;
+    QVERIFY(menus.systemItems());
+    QSignalSpy changed{&menus, &rask::ContextMenus::systemItemsChanged};
+    menus.setSystemItems(false);
+    QVERIFY(!menus.systemItems());
+    QCOMPARE(changed.count(), 1);
+    menus.setSystemItems(false);
+    QCOMPARE(changed.count(), 1);
+    // The app's: another instance sees it.
+    QVERIFY(!rask::ContextMenus{}.systemItems());
+    menus.setSystemItems(true);
+    QVERIFY(menus.systemItems());
+    QCOMPARE(changed.count(), 2);
 }
 
 QTEST_MAIN(TestApplication)

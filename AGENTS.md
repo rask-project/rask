@@ -112,7 +112,12 @@ Guidance for AI agents working in this repository.
     `CFBundleDocumentTypes`, by name; `MacDefaultApplication.mm`) and
     `CommandLineTool` (a link in `/usr/local/bin` to a tool the app bundles
     in `Contents/Resources/bin`, with an administrator's password when
-    needed; `MacCommandLineTool.mm`).
+    needed; `MacCommandLineTool.mm`) and `ContextMenus` (`systemItems`:
+    off, Qt's native context menus lose what macOS adds while the focus is
+    in text — AutoFill, Services, Writing Tools — through
+    `NSMenu.allowsContextMenuPlugIns`, set as each `QCocoaNSMenu` pops up:
+    AppKit reads its own field, not the getter, and an initializer cannot be
+    replaced under ARC; `MacContextMenus.mm`).
 - `examples/<name>/` — small apps (`window`, `dialogs`, `settings`, `documents`), built as bundles
   that embed the libraries like a real app does. Modal panels and sheets are
   checked by hand there; tests cover properties only.

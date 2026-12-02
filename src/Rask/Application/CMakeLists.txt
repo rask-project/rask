@@ -2,6 +2,7 @@ rask_add_qml_module(Application
     URI Rask.Application
     PUBLIC_HEADERS
         CommandLineTool.h
+        ContextMenus.h
         DefaultApplication.h
         FileOpenHandler.h
         QuitGuard.h
@@ -10,6 +11,9 @@ rask_add_qml_module(Application
         CommandLineTool.cpp
         MacCommandLineTool_p.h
         MacCommandLineTool.mm
+        ContextMenus.cpp
+        MacContextMenus_p.h
+        MacContextMenus.mm
         DefaultApplication.cpp
         MacDefaultApplication_p.h
         MacDefaultApplication.mm

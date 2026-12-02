@@ -16,4 +16,5 @@ private slots:
     void recentDocumentsKeepsEveryFolder();
     void defaultApplicationNeedsADocumentType();
     void commandLineToolNeedsABundledTool();
+    void contextMenusKeepTheSystemItemsUntilTurnedOff();
 };
