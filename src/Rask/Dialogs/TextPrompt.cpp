@@ -52,6 +52,15 @@ void TextPrompt::setMultiline(bool multiline)
     emit multilineChanged();
 }
 
+void TextPrompt::setFirstLineLimit(qint32 limit)
+{
+    if (m_firstLineLimit == limit) {
+        return;
+    }
+    m_firstLineLimit = limit;
+    emit firstLineLimitChanged();
+}
+
 void TextPrompt::setValue(const QString &value)
 {
     if (m_value == value) {
@@ -91,6 +100,7 @@ void TextPrompt::open()
             .placeholderText = m_placeholderText,
             .value = m_value,
             .buttons = m_buttons,
+            .firstLineLimit = m_firstLineLimit,
         },
         multiline() ? nativedialogs::Field::Lines
                     : (secure() ? nativedialogs::Field::Secure : nativedialogs::Field::Line),

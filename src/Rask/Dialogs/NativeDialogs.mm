@@ -11,7 +11,7 @@
 namespace
 {
 
-NSWindow *nsWindow(QWindow *window)
+NSWindow *nsWindow(QWindow const *window)
 {
     if (window == nullptr || window->handle() == nullptr || QGuiApplication::platformName() != QLatin1String("cocoa")) {
         return nil;
@@ -45,6 +45,50 @@ NSAlertStyle alertStyle(qint32 style)
 qint32 buttonIndex(NSModalResponse response)
 {
     return static_cast<qint32>(response - NSAlertFirstButtonReturn);
+}
+
+// The first line's length shown in `count` ("54/50"), the characters past `limit` tinted.
+void countFirstLine(NSTextView *text, NSTextField *count, NSUInteger limit)
+{
+    NSString *const string{[text string]};
+    NSUInteger end{0};
+    [string getLineStart:nil end:nil contentsEnd:&end forRange:NSMakeRange(0, 0)];
+    NSLayoutManager *const layout{[text layoutManager]};
+    [layout removeTemporaryAttribute:NSForegroundColorAttributeName forCharacterRange:NSMakeRange(0, [string length])];
+    const bool over{end > limit};
+    if (over) {
+        [layout addTemporaryAttribute:NSForegroundColorAttributeName
+                                value:[NSColor systemOrangeColor]
+                    forCharacterRange:NSMakeRange(limit, end - limit)];
+    }
+    [count setStringValue:[NSString stringWithFormat:@"%lu/%lu",
+                                                     static_cast<unsigned long>(end),
+                                                     static_cast<unsigned long>(limit)]];
+    [count setTextColor:over ? [NSColor systemOrangeColor] : [NSColor secondaryLabelColor]];
+}
+
+// Under `scroll` (the text), its first line's count against `limit`, as it changes; the accessory view.
+NSView *withFirstLineCount(NSScrollView *scroll, NSTextView *text, NSUInteger limit, id __strong *observer)
+{
+    constexpr CGFloat countHeight{18};
+    const NSRect frame{[scroll frame]};
+    const NSRect boxFrame{NSMakeRect(0, 0, frame.size.width, frame.size.height + countHeight)};
+    NSView *const box{[[NSView alloc] initWithFrame:boxFrame]};
+    [scroll setFrameOrigin:NSMakePoint(0, countHeight)];
+    NSTextField *const count{[NSTextField labelWithString:@""]};
+    [count setFont:[NSFont monospacedDigitSystemFontOfSize:[NSFont smallSystemFontSize] weight:NSFontWeightRegular]];
+    [count setAlignment:NSTextAlignmentRight];
+    [count setFrame:NSMakeRect(0, 0, frame.size.width, countHeight - 2)];
+    [box addSubview:scroll];
+    [box addSubview:count];
+    countFirstLine(text, count, limit);
+    *observer = [[NSNotificationCenter defaultCenter] addObserverForName:NSTextDidChangeNotification
+                                                                  object:text
+                                                                   queue:nil
+                                                              usingBlock:^(NSNotification *) {
+                                                                countFirstLine(text, count, limit);
+                                                              }];
+    return box;
 }
 
 } // namespace
@@ -96,7 +140,7 @@ void showAboutQt()
 }
 
 void showAlert(
-    QWindow *window,
+    QWindow const *window,
     qint32 style,
     const QString &text,
     const QString &informativeText,
@@ -126,7 +170,7 @@ void showAlert(
 }
 
 void showTextPrompt(
-    QWindow *window,
+    QWindow const *window,
     const Prompt &prompt,
     Field field,
     const std::function<void(qint32 button, const QString &value)> &done
@@ -164,7 +208,10 @@ void showTextPrompt(
         [text setContinuousSpellCheckingEnabled:YES];
         [text setString:prompt.value.toNSString()];
         [scroll setDocumentView:text];
-        [alert setAccessoryView:scroll];
+        // Observing the text for the count until the alert ends (its value read).
+        id observer{nil};
+        const auto limit{static_cast<NSUInteger>(prompt.firstLineLimit)};
+        [alert setAccessoryView:limit > 0 ? withFirstLineCount(scroll, text, limit, &observer) : scroll];
         // Return is the text's: the first button takes ⌘Return.
         if ([[alert buttons] count] > 0) {
             [[[alert buttons] firstObject] setKeyEquivalentModifierMask:NSEventModifierFlagCommand];
@@ -173,6 +220,9 @@ void showTextPrompt(
         [[alert window] setInitialFirstResponder:text];
         focus = text;
         value = ^{
+          if (observer != nil) {
+              [[NSNotificationCenter defaultCenter] removeObserver:observer];
+          }
           return [[text string] copy];
         };
     } else {

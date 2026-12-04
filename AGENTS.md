@@ -56,7 +56,9 @@ Guidance for AI agents working in this repository.
     `Alert` (`NSAlert`; sheet with a window, app-modal without),
     `TextPrompt` (an `NSAlert` with a text field, secure with `secure`, or
     an `NSTextView` with `multiline`: Return breaks the line, ⌘Return is the
-    first button; starting with `value`; the value only in
+    first button; `firstLineLimit` counts the first line under it,
+    `end/limit`, orange past it with the characters beyond tinted, as a
+    commit message's summary; starting with `value`; the value only in
     `finished(button, value)`). AppKit in `NativeDialogs.mm`.
   - `Rask.Updater` — `Updater` (QML singleton backed by a function-local
     static, `Updater::shared()`): Sparkle's `SPUStandardUpdaterController`,

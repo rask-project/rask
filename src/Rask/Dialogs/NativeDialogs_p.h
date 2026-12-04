@@ -20,7 +20,7 @@ void showAboutQt();
 // An NSAlert; `done` gets the index of the chosen button. With a window it is a sheet on it and returns at once;
 // otherwise it is app-modal and `done` runs before it returns.
 void showAlert(
-    QWindow *window,
+    QWindow const *window,
     qint32 style,
     const QString &text,
     const QString &informativeText,
@@ -35,6 +35,8 @@ struct Prompt {
     // What the field starts with.
     QString value;
     QStringList buttons;
+    // Several lines: the first one's characters counted against it, those past it tinted; 0: none.
+    qint64 firstLineLimit{0};
 };
 
 // A line, a secure line, or several lines.
@@ -49,7 +51,7 @@ enum class Field : quint8 {
 // button); `done` gets the chosen button's index and the field's text. A
 // sheet with a window, else app-modal, as showAlert().
 void showTextPrompt(
-    QWindow *window,
+    QWindow const *window,
     const Prompt &prompt,
     Field field,
     const std::function<void(qint32 button, const QString &value)> &done
